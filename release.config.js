@@ -49,6 +49,10 @@ module.exports = {
         [
             '@semantic-release/github',
             {
+                // The release token can't write issues, so skip release comments and labels.
+                successComment: false,
+                failComment: false,
+                releasedLabels: false,
                 assets: [
                     'dist/mparticle-media.common.js',
                     'dist/mparticle-media.iife.js',

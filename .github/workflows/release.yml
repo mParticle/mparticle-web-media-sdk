@@ -70,14 +70,13 @@ jobs:
             - build-and-test
             - create-release-branch
             - confirm-public-repo-master-branch
-        # OIDC permissions for npm trusted publishing
+        # The default token pushes the release commit and tag and creates the GitHub release
+        # (nothing here depends on that push starting another workflow); id-token is for npm OIDC.
         permissions:
           contents: write
-          issues: write
-          pull-requests: write
           id-token: write # Required for OIDC authentication with npm
         env:
-            GITHUB_TOKEN: ${{ secrets.MP_SEMANTIC_RELEASE_BOT }}
+            GITHUB_TOKEN: ${{ github.token }}
             GIT_AUTHOR_NAME: mparticle-automation
             GIT_AUTHOR_EMAIL: developers@mparticle.com
             GIT_COMMITTER_NAME: mparticle-automation
@@ -89,14 +88,6 @@ jobs:
               with:
                   fetch-depth: 0
                   ref: master
-
-            - name: Import GPG Key
-              uses: crazy-max/ghaction-import-gpg@v4
-              with:
-                  gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
-                  passphrase: ${{ secrets.GPG_PASSPHRASE }}
-                  git_user_signingkey: true
-                  git_commit_gpgsign: true
 
             - name: Merge release branch into master branch
               run: |
@@ -138,13 +129,15 @@ jobs:
         name: Sync repositories
         needs: release
         runs-on: ubuntu-latest
+        # The default token pushes development, master and main and deletes the release branch.
+        permissions:
+            contents: write
         steps:
             - name: Checkout master branch
               uses: actions/checkout@v4
               with:
                   fetch-depth: 0
                   repository: ${{ github.repository }}
-                  token: ${{ secrets.MP_SEMANTIC_RELEASE_BOT }}
                   ref: master
 
             - name: Merge release branch into master branch
